@@ -13,6 +13,7 @@ import csv
 import config
 
 
+
 def 읽기(경로):
     """CSV 파일을 읽어 사전 목록으로 돌려준다."""
     행들 = []
