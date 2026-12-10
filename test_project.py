@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import config
-from main import 분석하고_출력하기, 읽기, 정제
+from main import 분석하고_출력하기, 분류_요약_출력하기, 읽기, 정제, main
 
 def test_전체_평균이_30864_8원_에서_변함_없는가(capsys):
     설정 = config.DOMAINS["가계부"]
@@ -83,7 +83,32 @@ def test_가계부_분류별_합계_건수_최댓값이_기준값과_같은가()
     }
 
 
-    #변하지 않는 결과값
+def test_input으로_받은_분류_요약이_전체_평균_아래에_출력되는가(capsys, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "식비")
+
+    main()
+
+    출력 = capsys.readouterr().out
+    평균_위치 = 출력.index("전체 평균: 30864.8 원")
+    요약_위치 = 출력.index("[식비 요약]")
+    요약 = 출력[요약_위치:]
+    assert 평균_위치 < 요약_위치
+    assert "합계: 559,905 원" in 요약
+    assert "건수: 21 건" in 요약
+    assert "최댓값: 100,000 원" in 요약
+    assert "평균: 26662.1 원" in 요약
+    assert "교통" not in 요약
+
+
+def test_없는_분류를_입력하면_안내하는가(capsys):
+    설정 = config.DOMAINS["가계부"]
+
+    분류_요약_출력하기([("2026-03-02", "식비", 100)], 설정, "없는분류")
+
+    assert "분석할 수 있는 분류를 찾지 못했습니다: 없는분류" in capsys.readouterr().out
+
+
+#     변하지 않는 결과값
 #     === 가계부 분석 ===
 # 읽은 행 수: 104
 # 분석할 행 수: 100
